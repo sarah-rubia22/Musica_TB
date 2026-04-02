@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apoio ao Transtorno Bipolar</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* Paleta de Cores de Van Gogh */
+        :root {
+            --vg-blue-dark: #0d0953;
+            --vg-blue-mid: #1a12b1;
+            --vg-yellow-ochre: #bc8327;
+            --vg-yellow-bright: #dbb429;
+            --vg-white: #f8f9fa;
+            --vg-text-light: #fff;
+            --vg-text-dark: #333;
+        }
+
+        body {
+            background-color: var(--vg-blue-dark);
+            color: var(--vg-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin-bottom: 90px;
+        }
+
+        .logo-img {
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--vg-yellow-bright);
+        }
+
+        .degrade {
+            background: linear-gradient(135deg, var(--vg-blue-dark), var(--vg-blue-mid), var(--vg-yellow-ochre), var(--vg-yellow-bright));
+        }
+
+        .playlist-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .playlist-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--vg-yellow-ochre);
+        }
+
+        .playlist-card h3 {
+            color: var(--vg-yellow-bright);
+        }
+
+        .playlist-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .playlist-card li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .playlist-card li:last-child {
+            border-bottom: none;
+        }
+
+        .playlist-card .bi-play-fill {
+            color: var(--vg-yellow-bright);
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .persistent-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            color: var(--vg-text-dark);
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .player-controls .bi {
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin: 0 10px;
+            color: var(--vg-text-dark);
+        }
+
+        .player-controls .bi-play-fill {
+            font-size: 2rem;
+            color: var(--vg-blue-dark);
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .btn-vg-yellow {
+            background-color: var(--vg-yellow-bright);
+            color: var(--vg-blue-dark);
+            font-weight: bold;
+        }
+
+        .btn-vg-yellow:hover {
+            background-color: var(--vg-yellow-ochre);
+            color: var(--vg-white);
+        }
+
+        /* Estilo para o Modal de Ajuda */
+        .modal-content {
+            background-color: var(--vg-blue-dark);
+            color: white;
+            border: 2px solid var(--vg-yellow-bright);
+        }
+        .modal-header { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .modal-footer { border-top: 1px solid rgba(255,255,255,0.1); }
+        .emergency-contact {
+            background: rgba(220, 53, 69, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark degrade py-2">
+        <div class="container">
+            <a href="#" class="navbar-brand d-flex align-items-center" onclick="showPage('home')">
+                <img src="imagem/logo.jpg" alt="Logo Harmonia Mental" class="logo-img me-3">
+                <span class="fs-3 fw-bold">Harmonia Mental</span>
+            </a>
+            <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 fs-5">
+                    <li class="nav-item"> <a class="nav-link active" href="#" onclick="showPage('home')">Início</a> </li>
+                    <li class="nav-item"> <a class="nav-link" href="#" onclick="showPage('animadas')">Animadas</a> </li>
+                    <li class="nav-item"> <a class="nav-link" href="#" onclick="showPage('calmas')">Calmas</a> </li>
+                    <li class="nav-item"> <a class="nav-link" href="#" onclick="showPage('form-playlist')">Minha Playlist</a> </li>
+                </ul>
+                <button class="btn btn-light ms-lg-3 mt-3 mt-lg-0 fw-bold" data-bs-toggle="modal" data-bs-target="#modalAjuda">Ajuda</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+
+        <div id="home-page" class="page-content active">
+            <div class="row align-items-center mb-5">
+                <div class="col-md-7">
+                    <h1 class="display-3 fw-bold mb-3">Sua música, <br>seu equilíbrio.</h1>
+                    <p class="lead mb-4">A música é uma ferramenta poderosa para regular seu humor. Diga-nos como você se sente, e nós criaremos uma playlist para ajudar a equilibrar sua mente.</p>
+                    <button class="btn btn-vg-yellow btn-lg" onclick="showPage('form-playlist')">Me diga como você se sente</button>
+                </div>
+                <div class="col-md-5 text-center">
+                    <i class="bi bi-headset" style="font-size: 10rem; color: rgba(255,255,255,0.2);"></i>
+                </div>
+            </div>
+
+            <h2 class="text-center mb-4">Músicas em Destaque</h2>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="playlist-card" onclick="showPage('animadas')">
+                        <h3><i class="bi bi-lightning-charge-fill text-warning"></i> 🎉 Músicas para Animar</h3>
+                        <p class="text-white-50">Para aqueles dias em que você precisa de energia.</p>
+                        <ul>
+                            <li>Coldplay - Yellow</li>
+                            <li>Dua Lipa - Levitating</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="playlist-card" onclick="showPage('calmas')">
+                        <h3><i class="bi bi-moon-stars-fill text-info"></i> ✌️ Playlist para Relaxar</h3>
+                        <p class="text-white-50">Encontre a paz nos dias mais agitados.</p>
+                        <ul>
+                            <li>Lana Del Rey - Video Games</li>
+                            <li>Adele - Easy On Me</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="animadas-page" class="page-content">
+            <h1 class="text-center mb-4"><i class="bi bi-lightning-charge-fill text-warning"></i> Playlist Animada</h1>
+            <p class="text-center text-white-50 mb-5">Ideal para aumentar o foco e a energia de forma controlada.</p>
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <div class="playlist-card">
+                        <ul>
+                            <li onclick="loadSong('Levitating', 'Dua Lipa')"><i class="bi bi-play-fill"></i><div><strong>Dua Lipa</strong><br><small class="text-white-50">Levitating</small></div></li>
+                            <li onclick="loadSong('Blinding Lights', 'The Weeknd')"><i class="bi bi-play-fill"></i><div><strong>The Weeknd</strong><br><small class="text-white-50">Blinding Lights</small></div></li>
+                            <li onclick="loadSong('Poker Face', 'Lady Gaga')"><i class="bi bi-play-fill"></i><div><strong>Lady Gaga</strong><br><small class="text-white-50">Poker Face</small></div></li>
+                            <li onclick="loadSong('Uptown Funk', 'Bruno Mars')"><i class="bi bi-play-fill"></i><div><strong>Bruno Mars</strong><br><small class="text-white-50">Uptown Funk</small></div></li>
+                            <li onclick="loadSong('good 4 u', 'Olivia Rodrigo')"><i class="bi bi-play-fill"></i><div><strong>Olivia Rodrigo</strong><br><small class="text-white-50">good 4 u</small></div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="calmas-page" class="page-content">
+            <h1 class="text-center mb-4"><i class="bi bi-moon-stars-fill text-info"></i> Playlist Calma</h1>
+            <p class="text-center text-white-50 mb-5">Músicas suaves para ajudar a relaxar e reduzir a ansiedade.</p>
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <div class="playlist-card">
+                        <ul>
+                            <li onclick="loadSong('Yellow', 'Coldplay')"><i class="bi bi-play-fill"></i><div><strong>Coldplay</strong><br><small class="text-white-50">Yellow</small></div></li>
+                            <li onclick="loadSong('Ocean Eyes', 'Billie Eilish')"><i class="bi bi-play-fill"></i><div><strong>Billie Eilish</strong><br><small class="text-white-50">Ocean Eyes</small></div></li>
+                            <li onclick="loadSong('Easy On Me', 'Adele')"><i class="bi bi-play-fill"></i><div><strong>Adele</strong><br><small class="text-white-50">Easy On Me</small></div></li>
+                            <li onclick="loadSong('Video Games', 'Lana Del Rey')"><i class="bi bi-play-fill"></i><div><strong>Lana Del Rey</strong><br><small class="text-white-50">Video Games</small></div></li>
+                            <li onclick="loadSong('Perfect', 'Ed Sheeran')"><i class="bi bi-play-fill"></i><div><strong>Ed Sheeran</strong><br><small class="text-white-50">Perfect</small></div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="form-playlist-page" class="page-content">
+            <h1 class="text-center mb-5">Sua Playlist Personalizada</h1>
+            <div id="mood-form" class="row mb-5">
+                <div class="col-md-6 offset-md-3">
+                    <div class="playlist-card text-center p-5">
+                        <h2>Como você está se sentindo agora?</h2>
+                        <p class="mb-4">Selecione uma opção para gerarmos sua playlist de equilíbrio.</p>
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-info btn-lg fw-medium" onclick="generatePlaylist('calma')">Estou com muita energia, quero relaxar</button>
+                            <button class="btn btn-warning btn-lg fw-medium" onclick="generatePlaylist('animada')">Estou com pouca energia, quero me animar</button>
+                            <button class="btn btn-light btn-lg fw-medium" onclick="generatePlaylist('equilibrada')">Estou bem, quero manter o equilíbrio</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="playlist-results" class="row d-none">
+                <div class="col-md-10 offset-md-1">
+                    <div class="playlist-card">
+                        <h3 id="generated-playlist-title" class="mb-4 text-center"></h3>
+                        <ul id="generated-song-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="modal fade" id="modalAjuda" tabindex="-1" aria-labelledby="modalAjudaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalAjudaLabel"><i class="bi bi-info-circle me-2"></i> Informações e Apoio</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Lidar com o transtorno bipolar (TB) exige compreensão, paciência e ajuda profissional. O transtorno afeta o humor, a energia e o comportamento, alternando entre fases de mania (euforia) e depressão.</p>
+                    
+                    <div class="emergency-contact mt-4">
+                        <h6 class="fw-bold text-white"><i class="bi bi-exclamation-triangle-fill me-2"></i>Necessidade imediata (Crise ou risco):</h6>
+                        <hr class="my-2 border-white">
+                        <p class="mb-1"><strong>SAMU:</strong> Ligue <span class="badge bg-danger">192</span></p>
+                        <p class="mb-1"><strong>CVV:</strong> Ligue <span class="badge bg-danger">188</span> <br><small>(Apoio emocional gratuito e sigiloso 24h)</small></p>
+                        <p class="mb-0"><strong>Emergência:</strong> Leve a pessoa ao pronto-socorro psiquiátrico mais próximo.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-vg-yellow px-4" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="persistent-player degrade">
+        <div class="container h-100 d-flex align-items-center justify-content-between px-3">
+            <div class="d-flex align-items-center" id="now-playing">
+                <div class="bg-light p-2 rounded text-dark me-3" style="font-size: 1.2rem;">
+                    <i class="bi bi-music-note-beamed"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fs-6 fw-bold text-white" id="player-song-title">Clique em uma música</h5>
+                    <small class="text-white-50 fs-7" id="player-song-artist">Selecione para ouvir</small>
+                </div>
+            </div>
+            <div class="player-controls d-flex align-items-center">
+                <i class="bi bi-skip-start-fill text-dark"></i>
+                <i class="bi bi-play-fill text-dark rounded-circle bg-white p-2"></i>
+                <i class="bi bi-skip-end-fill text-dark"></i>
+            </div>
+            <div class="d-none d-md-block flex-grow-1 mx-4">
+                <div class="progress" style="height: 5px;">
+                    <div class="progress-bar" role="progressbar" style="width: 25%; background-color: var(--vg-blue-dark);"></div>
+                </div>
+                <div class="d-flex justify-content-between text-dark fs-7 mt-1">
+                    <span>0:45</span>
+                    <span>3:30</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.classList.remove('active'));
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+
+            const activePage = document.getElementById(pageId + '-page');
+            activePage.classList.add('active');
+
+            const activeLink = document.querySelector(`.nav-link[onclick="showPage('${pageId}')"]`);
+            if(activeLink) { activeLink.classList.add('active'); }
+
+            const navMenu = document.getElementById('navMenu');
+            const bsCollapse = bootstrap.Collapse.getInstance(navMenu);
+            if (bsCollapse) { bsCollapse.hide(); }
+        }
+
+        function loadSong(title, artist) {
+            document.getElementById('player-song-title').textContent = title;
+            document.getElementById('player-song-artist').textContent = artist;
+            const playButton = document.querySelector('.persistent-player .bi-play-fill');
+            if(playButton) {
+                playButton.classList.remove('bi-play-fill');
+                playButton.classList.add('bi-pause-fill');
+            }
+        }
+
+        const songsCalma = [
+            { title: 'Ocean Eyes', artist: 'Billie Eilish' },
+            { title: 'Weightless', artist: 'Marconi Union' },
+            { title: 'River Flows in You', artist: 'Yiruma' },
+            { title: 'Lullaby', artist: 'Sigur Rós' },
+            { title: 'Easy On Me', artist: 'Adele' }
+        ];
+
+        const songsAnimada = [
+            { title: 'Levitating', artist: 'Dua Lipa' },
+            { title: 'Dancing Queen', artist: 'ABBA' },
+            { title: 'Happy', artist: 'Pharrell Williams' },
+            { title: 'Blinding Lights', artist: 'The Weeknd' },
+            { title: 'Uptown Funk', artist: 'Bruno Mars' }
+        ];
+
+        const songsEquilibrada = [
+            { title: 'Yellow', artist: 'Coldplay' },
+            { title: 'Good Vibes', artist: 'Jason Mraz' },
+            { title: 'Don\'t Stop Believin\'', artist: 'Journey' },
+            { title: 'Santeria', artist: 'Sublime' },
+            { title: 'Here Comes the Sun', artist: 'The Beatles' }
+        ];
+
+        function generatePlaylist(mood) {
+            const formSection = document.getElementById('mood-form');
+            const resultsSection = document.getElementById('playlist-results');
+            const titleElement = document.getElementById('generated-playlist-title');
+            const listElement = document.getElementById('generated-song-list');
+
+            let selectedSongs = [];
+            let titleText = "";
+
+            if (mood === 'calma') {
+                selectedSongs = songsCalma;
+                titleText = "🎶 Playlist para Acalmar a Mente";
+            } else if (mood === 'animada') {
+                selectedSongs = songsAnimada;
+                titleText = "🎶 Playlist para Levantar o Astral";
+            } else if (mood === 'equilibrada') {
+                selectedSongs = songsEquilibrada;
+                titleText = "🎶 Playlist para Manter o Equilíbrio";
+            }
+
+            formSection.classList.add('d-none');
+            resultsSection.classList.remove('d-none');
+            titleElement.textContent = titleText;
+
+            listElement.innerHTML = "";
+            selectedSongs.forEach(song => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="bi bi-play-fill"></i><div><strong>${song.artist}</strong><br><small class="text-white-50">${song.title}</small></div>`;
+                li.onclick = () => loadSong(song.title, song.artist);
+                listElement.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
